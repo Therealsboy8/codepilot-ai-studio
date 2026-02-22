@@ -27,9 +27,10 @@
       "electron/**/*",
       "package.json"
     ],
+    "asar": true,
     "win": {
       "target": "nsis",
-      "artifactName": "${productName} Setup ${version}.exe"
+      "artifactName": "CodePilot AI Studio Setup ${version}.exe"
     }
   },
   "dependencies": {

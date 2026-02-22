@@ -5,11 +5,14 @@ node_modules/
 # Build outputs
 dist/
 dist-electron/
+dist-old-electron/
+site-dist/
 release/
 out/
 
 # Electron builder artifacts (should not be in public)
 public/download/
+exe-store/
 
 # Electron
 *.log
