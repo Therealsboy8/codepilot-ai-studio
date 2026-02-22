@@ -1,8 +1,7 @@
 import { Download, Github, Code2, Zap, Shield, Terminal as TerminalIcon, Monitor, CheckCircle, ExternalLink } from 'lucide-react'
 import './App.css'
 
-// GitHub repository — update this to your actual repo
-const GITHUB_REPO = 'your-org/codepilot-ai-studio'
+const GITHUB_REPO = 'Thereaslboy8/codepilot-ai-studio'
 const GITHUB_RELEASES_PAGE = `https://github.com/${GITHUB_REPO}/releases`
 const DOWNLOAD_EXE_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download/CodePilot%20AI%20Studio%20Setup%201.0.0.exe`
 const APP_VERSION = '1.0.0'

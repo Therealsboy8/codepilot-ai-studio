@@ -14,50 +14,22 @@
     "lint": "eslint .",
     "stylelint": "stylelint 'src/**/*.css'",
     "check-css": "node scripts/check-css-variables.js && node scripts/check-css-classes.js",
-    "dist": "electron-builder",
-    "dist:win": "electron-builder --win",
-    "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
+    "dist": "electron-builder --win"
   },
   "build": {
-    "appId": "com.codepilot.studio",
+    "appId": "com.codepilot.ai.studio",
     "productName": "CodePilot AI Studio",
     "directories": {
-      "output": "release",
-      "buildResources": "build"
+      "output": "release"
     },
     "files": [
       "dist/**/*",
       "electron/**/*",
       "package.json"
     ],
-    "asar": true,
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "${productName} Setup ${version}.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "CodePilot AI Studio",
-      "artifactName": "${productName} Setup ${version}.${ext}"
-    },
-    "mac": {
-      "target": ["dmg"],
-      "artifactName": "${productName} ${version}.${ext}"
-    },
-    "linux": {
-      "target": ["AppImage"],
-      "artifactName": "${productName} ${version}.${ext}"
+      "target": "nsis",
+      "artifactName": "${productName} Setup ${version}.exe"
     }
   },
   "dependencies": {
