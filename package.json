@@ -4,9 +4,14 @@
   "private": true,
   "version": "1.0.0",
   "description": "Locally Installable AI Coding Assistant - Windsurf Alternative",
-  "author": "CodePilot Team",
+  "author": "Therealsboy8",
   "main": "electron/main.js",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Therealsboy8/codepilot-ai-studio.git"
+  },
+  "homepage": "https://github.com/Therealsboy8/codepilot-ai-studio",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -17,7 +22,7 @@
     "dist": "electron-builder --win"
   },
   "build": {
-    "appId": "com.codepilot.ai.studio",
+    "appId": "com.therealsboy8.codepilot",
     "productName": "CodePilot AI Studio",
     "directories": {
       "output": "release"
@@ -28,9 +33,22 @@
       "package.json"
     ],
     "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Therealsboy8",
+        "repo": "codepilot-ai-studio"
+      }
+    ],
     "win": {
       "target": "nsis",
-      "artifactName": "CodePilot AI Studio Setup ${version}.exe"
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true
     }
   },
   "dependencies": {
