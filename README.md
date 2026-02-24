@@ -1,25 +1,44 @@
 # CodePilot AI Studio
 
-A fully functional, locally installable AI coding assistant — Windsurf alternative.
+CodePilot AI Studio is a pure desktop AI IDE powered by Monaco Editor and integrated AI assistance.
+
+## Features
+
+- **Monaco Editor**: The same high-performance editor that powers VS Code.
+- **AI Coding Assistant**: Integrated chat for code generation, refactoring, and explanation.
+- **Full Project Access**: Open any folder on your machine and work directly with your files.
+- **Offline First**: Use local models via Ollama for privacy and speed.
+- **Integrated Terminal**: Run your code and manage your environment without leaving the app.
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Run in development mode
+npm run dev
+
+# Build the application
+npm run build
+
+# Package for Windows
+npm run dist
+```
+
+## Tech Stack
+
+- **Frontend**: React, TypeScript, Tailwind CSS
+- **Editor**: Monaco Editor
+- **Desktop**: Electron, electron-vite
+- **Layout**: react-resizable-panels, shadcn/ui
+- **Icons**: Lucide React
 
 ## Download
 
 Get the latest Windows installer from **[GitHub Releases](https://github.com/Therealsboy8/codepilot-ai-studio/releases)**.
 
 Every push to `main` automatically builds and publishes a new release.
-
-## Features
-
-- Real file system access — open, edit, and manage actual project files
-- Offline AI via Ollama — no cloud required, your code stays local
-- VS Code-style interface with Monaco Editor
-- Integrated terminal with full shell access
-- Deterministic behavior — no hallucinated files or phantom edits
-- Permission-based — explicit user approval before any file writes
-
-## Tech Stack
-
-Electron · React · TypeScript · Monaco Editor · Ollama · Node.js
 
 ## Architecture
 

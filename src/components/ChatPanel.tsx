@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { Message } from '../types'
-import { Send, Bot, User, Loader2 } from 'lucide-react'
+import { Send, Bot, User, Loader2, Trash2 } from 'lucide-react'
 
 interface ChatPanelProps {
   messages: Message[]
   isProcessing: boolean
   onSendMessage: (content: string) => void
+  onClearChat?: () => void
 }
 
-export function ChatPanel({ messages, isProcessing, onSendMessage }: ChatPanelProps) {
+export function ChatPanel({ messages, isProcessing, onSendMessage, onClearChat }: ChatPanelProps) {
   const [input, setInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -27,6 +28,11 @@ export function ChatPanel({ messages, isProcessing, onSendMessage }: ChatPanelPr
     <div className="chat-panel">
       <div className="chat-header">
         <h3>AI Assistant</h3>
+        {messages.length > 0 && onClearChat && (
+          <button onClick={onClearChat} className="ml-auto p-1 hover:bg-zinc-800 rounded" title="Clear Chat">
+            <Trash2 size={16} className="text-zinc-500" />
+          </button>
+        )}
       </div>
       <div className="chat-messages">
         {messages.length === 0 ? (

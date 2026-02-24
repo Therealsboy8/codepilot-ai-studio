@@ -20,7 +20,7 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#09090B',
     webPreferences: {
-      preload: join(__dirname, 'preload.js'),
+      preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false
@@ -39,10 +39,9 @@ function createWindow() {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
-    // In production (packaged asar), electron/ and dist/ are sibling folders.
-    // electron/main.js → __dirname = <app>/electron
-    // Renderer is at <app>/dist/index.html (Vite default output)
-    mainWindow.loadFile(join(__dirname, '../dist/index.html'))
+    // In production, the main process is in dist/main/index.js
+    // The renderer is in dist/renderer/index.html
+    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 }
 

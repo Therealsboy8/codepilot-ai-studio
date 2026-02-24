@@ -7,9 +7,10 @@ interface FileTreeProps {
   onFileClick: (path: string) => void
   onFolderExpand: (path: string) => void
   expandedFolders: Set<string>
+  activeFilePath?: string | null
 }
 
-export function FileTree({ items, onFileClick, onFolderExpand, expandedFolders }: FileTreeProps) {
+export function FileTree({ items, onFileClick, onFolderExpand, expandedFolders, activeFilePath }: FileTreeProps) {
   return (
     <div className="file-tree">
       {items.map(item => (
@@ -19,6 +20,7 @@ export function FileTree({ items, onFileClick, onFolderExpand, expandedFolders }
           onFileClick={onFileClick}
           onFolderExpand={onFolderExpand}
           expandedFolders={expandedFolders}
+          activeFilePath={activeFilePath}
           level={0}
         />
       ))}
@@ -31,13 +33,15 @@ interface FileTreeItemProps {
   onFileClick: (path: string) => void
   onFolderExpand: (path: string) => void
   expandedFolders: Set<string>
+  activeFilePath?: string | null
   level: number
 }
 
-function FileTreeItem({ item, onFileClick, onFolderExpand, expandedFolders, level }: FileTreeItemProps) {
+function FileTreeItem({ item, onFileClick, onFolderExpand, expandedFolders, activeFilePath, level }: FileTreeItemProps) {
   const [children, setChildren] = useState<FileItem[]>([])
   const [, setIsLoading] = useState(false)
   const isExpanded = expandedFolders.has(item.path)
+  const isActive = activeFilePath === item.path
 
   const handleClick = async () => {
     if (item.isDirectory) {
@@ -62,7 +66,7 @@ function FileTreeItem({ item, onFileClick, onFolderExpand, expandedFolders, leve
   return (
     <>
       <div
-        className="file-tree-item"
+        className={`file-tree-item ${isActive ? 'active' : ''}`}
         style={{ paddingLeft: `${paddingLeft}px` }}
         onClick={handleClick}
       >
@@ -85,6 +89,7 @@ function FileTreeItem({ item, onFileClick, onFolderExpand, expandedFolders, leve
           onFileClick={onFileClick}
           onFolderExpand={onFolderExpand}
           expandedFolders={expandedFolders}
+          activeFilePath={activeFilePath}
           level={level + 1}
         />
       ))}

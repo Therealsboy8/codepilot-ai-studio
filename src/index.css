@@ -1,39 +1,331 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap');
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  
-  color-scheme: dark;
-  color: #FAFAFA;
-  background-color: #09090B;
-  
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
+.ide-container {
   display: flex;
-  min-width: 320px;
-  min-height: 100vh;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background-color: #09090B;
+  color: #FAFAFA;
+  overflow: hidden;
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
+.ide-header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid #27272A;
+  background-color: #09090B;
+  flex-shrink: 0;
+}
+
+.ide-header-left, .ide-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.project-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #A1A1AA;
+}
+
+.ide-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #27272A;
+  background-color: #09090B;
+}
+
+.sidebar-header {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #71717A;
+  letter-spacing: 0.05em;
+}
+
+.file-tree {
+  flex: 1;
   overflow-y: auto;
+  padding: 8px 0;
 }
 
-code {
-  font-family: 'Geist Mono', 'Courier New', monospace;
+.file-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #A1A1AA;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.file-tree-item:hover {
+  background-color: #18181B;
+  color: #FAFAFA;
+}
+
+.file-tree-item.active {
+  background-color: #27272A;
+  color: #FAFAFA;
+}
+
+.file-tree-item .icon {
+  flex-shrink: 0;
+  color: #71717A;
+}
+
+/* Main Area */
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tabs-container {
+  height: 36px;
+  display: flex;
+  background-color: #09090B;
+  border-bottom: 1px solid #27272A;
+  overflow-x: auto;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 100%;
+  border-right: 1px solid #27272A;
+  font-size: 13px;
+  color: #71717A;
+  cursor: pointer;
+  background-color: #09090B;
+  white-space: nowrap;
+}
+
+.tab.active {
+  background-color: #18181B;
+  color: #FAFAFA;
+  border-bottom: 1px solid #FAFAFA;
+}
+
+.tab-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.tab-close:hover {
+  background-color: #27272A;
+}
+
+.editor-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.editor-container {
+  height: 100%;
+  width: 100%;
+}
+
+.editor-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3F3F46;
+}
+
+.editor-empty-content {
+  text-align: center;
+}
+
+/* Terminal */
+.terminal {
+  height: 240px;
+  border-top: 1px solid #27272A;
+  background-color: #09090B;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-header {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background-color: #18181B;
+  border-bottom: 1px solid #27272A;
+}
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #A1A1AA;
+}
+
+.terminal-output {
+  flex: 1;
+  padding: 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  overflow-y: auto;
+  color: #D4D4D8;
+}
+
+.terminal-input-container {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  gap: 8px;
+  background-color: #09090B;
+}
+
+.terminal-prompt {
+  color: #10B981;
+  font-family: 'Geist Mono', monospace;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #FAFAFA;
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+}
+
+/* Chat Panel */
+.chat-panel {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #27272A;
+  background-color: #09090B;
+}
+
+.chat-header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid #27272A;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-message {
+  display: flex;
+  gap: 12px;
+}
+
+.message-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #18181B;
+  border: 1px solid #27272A;
+}
+
+.message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #E4E4E7;
+  word-wrap: break-word;
+}
+
+.chat-input-form {
+  padding: 16px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid #27272A;
+}
+
+.chat-input {
+  flex: 1;
+  background-color: #18181B;
+  border: 1px solid #27272A;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #FAFAFA;
+  font-size: 14px;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: #3F3F46;
+}
+
+.chat-send {
+  background-color: #FAFAFA;
+  color: #09090B;
+  border: none;
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.chat-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Utility */
+.resize-handle {
+  width: 4px;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.resize-handle:hover, .resize-handle:active {
+  background-color: #3F3F46;
 }

@@ -1,165 +1,317 @@
-import { Download, Github, Code2, Zap, Shield, Terminal as TerminalIcon, Monitor, CheckCircle, ExternalLink } from 'lucide-react'
-import './App.css'
-
-const GITHUB_REPO = 'Therealsboy8/codepilot-ai-studio'
-const GITHUB_RELEASES_PAGE = `https://github.com/${GITHUB_REPO}/releases`
-const DOWNLOAD_EXE_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download/CodePilot%20AI%20Studio%20Setup%201.0.0.exe`
-const APP_VERSION = '1.0.0'
-const APP_SIZE = '~170 MB'
+import { useState, useCallback, useEffect } from 'react'
+import { 
+  FolderOpen, 
+  Save, 
+  Plus, 
+  Trash2, 
+  Play, 
+  Settings, 
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  PanelLeft,
+  PanelRight,
+  Monitor,
+  FilePlus,
+  FolderPlus
+} from 'lucide-react'
+import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels'
+import { FileTree } from './components/FileTree'
+import { Editor } from './components/Editor'
+import { ChatPanel } from './components/ChatPanel'
+import { Terminal } from './components/Terminal'
+import { useFileSystem } from './hooks/useFileSystem'
+import { useAI } from './hooks/useAI'
+import { Button } from './components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "./components/ui/dialog"
+import { Input } from "./components/ui/input"
+import { Label } from "./components/ui/label"
 
 export default function App() {
+  const isElectron = !!window.electron
+
+  const {
+    currentFolder,
+    fileTree,
+    openFiles,
+    activeFilePath,
+    selectFolder,
+    openFile,
+    closeFile,
+    updateFileContent,
+    saveFile,
+    createFile,
+    createFolder,
+    deleteFile,
+    setActiveFilePath,
+    getActiveFile
+  } = useFileSystem()
+
+  const {
+    messages,
+    isProcessing,
+    sendMessage,
+    clearMessages
+  } = useAI()
+
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true)
+  const [isAIPanelVisible, setIsAIPanelVisible] = useState(true)
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set())
+  
+  // New File/Folder state
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [createType, setCreateType] = useState<'file' | 'folder'>('file')
+  const [newItemName, setNewItemName] = useState('')
+
+  const handleFolderExpand = useCallback((path: string) => {
+    setExpandedFolders(prev => {
+      const next = new Set(prev)
+      if (next.has(path)) {
+        next.delete(path)
+      } else {
+        next.add(path)
+      }
+      return next
+    })
+  }, [])
+
+  const handleSendMessage = async (content: string) => {
+    const activeFile = getActiveFile()
+    await sendMessage(content, {
+      files: activeFile ? [activeFile] : []
+    })
+  }
+
+  const handleCreateItem = async () => {
+    if (!currentFolder || !newItemName) return
+    
+    try {
+      if (createType === 'file') {
+        await createFile(currentFolder, newItemName)
+      } else {
+        await createFolder(currentFolder, newItemName)
+      }
+      setIsCreateDialogOpen(false)
+      setNewItemName('')
+    } catch (error) {
+      console.error('Failed to create item:', error)
+    }
+  }
+
+  const activeFile = getActiveFile()
+
+  if (!isElectron) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-zinc-950 text-white p-8 text-center">
+        <Monitor size={64} className="mb-6 text-zinc-500" />
+        <h1 className="text-3xl font-bold mb-4">CodePilot AI Studio</h1>
+        <p className="text-zinc-400 mb-8 max-w-md">
+          This is a pure desktop IDE and cannot be run directly in the browser. 
+          Please download and install the desktop application to get started.
+        </p>
+        <div className="flex gap-4">
+          <Button asChild className="bg-white text-black hover:bg-zinc-200">
+            <a href="https://github.com/Therealsboy8/codepilot-ai-studio/releases/latest">
+              Download for Windows
+            </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href="https://github.com/Therealsboy8/codepilot-ai-studio">
+              View on GitHub
+            </a>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="landing">
-      {/* Hero */}
-      <div className="hero">
-        <div className="container">
-          <div className="hero-icon">
-            <Code2 size={64} />
-          </div>
-          <h1>CodePilot AI Studio</h1>
-          <p className="tagline">Windsurf Alternative — Locally Installable AI Coding Assistant</p>
-          <p className="description">
-            Full file system access • Offline AI with Ollama • VS Code-style interface
-          </p>
-          <div className="cta-buttons">
-            <a href={DOWNLOAD_EXE_URL} className="btn-primary btn-download-hero">
-              <Download size={20} />
-              Download for Windows
-            </a>
-            <a href="#features" className="btn-secondary">
-              Learn More
-            </a>
-          </div>
-          <p className="hero-meta">Version {APP_VERSION} · Windows 10/11 · {APP_SIZE}</p>
-        </div>
-      </div>
-
-      {/* Features */}
-      <div id="features" className="features">
-        <div className="container">
-          <h2 className="section-title">Everything You Need to Code with AI</h2>
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon"><Code2 size={32} /></div>
-              <h3>Real File System Access</h3>
-              <p>Open actual projects on your machine. Read, write, delete, and refactor real files with AI assistance.</p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon"><Zap size={32} /></div>
-              <h3>Local AI (Ollama)</h3>
-              <p>Run models offline with Ollama. No cloud required. Your code stays on your machine.</p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon"><Shield size={32} /></div>
-              <h3>Deterministic Behavior</h3>
-              <p>No hallucinated files. Explicit permissions for writes. Safe command execution with user approval.</p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon"><TerminalIcon size={32} /></div>
-              <h3>Integrated Terminal</h3>
-              <p>Built-in terminal with full shell access. Run commands, start servers, and debug directly in the app.</p>
-            </div>
+    <div className="ide-container">
+      {/* Header */}
+      <header className="ide-header">
+        <div className="ide-header-left">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => setIsSidebarVisible(!isSidebarVisible)}
+            className={!isSidebarVisible ? 'text-zinc-500' : ''}
+          >
+            <PanelLeft size={18} />
+          </Button>
+          <div className="project-name">
+            {currentFolder ? currentFolder.split('/').pop() : 'No Project Open'}
           </div>
         </div>
-      </div>
 
-      {/* Tech Stack */}
-      <div className="tech-stack">
-        <div className="container">
-          <h2>Built With Modern Tech</h2>
-          <div className="tech-grid">
-            <div className="tech-item">Electron</div>
-            <div className="tech-item">React</div>
-            <div className="tech-item">TypeScript</div>
-            <div className="tech-item">Monaco Editor</div>
-            <div className="tech-item">Ollama</div>
-            <div className="tech-item">Node.js</div>
-          </div>
+        <div className="ide-header-right">
+          <Button variant="ghost" size="sm" onClick={selectFolder} className="gap-2">
+            <FolderOpen size={16} />
+            Open Folder
+          </Button>
+          {activeFile && (
+            <Button variant="ghost" size="sm" onClick={() => saveFile(activeFile.path)} className="gap-2">
+              <Save size={16} />
+              Save
+            </Button>
+          )}
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => setIsAIPanelVisible(!isAIPanelVisible)}
+            className={!isAIPanelVisible ? 'text-zinc-500' : ''}
+          >
+            <PanelRight size={18} />
+          </Button>
         </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="ide-content">
+        <PanelGroup direction="horizontal">
+          {/* File Explorer Sidebar */}
+          {isSidebarVisible && (
+            <>
+              <Panel defaultSize={20} minSize={15}>
+                <div className="sidebar">
+                  <div className="sidebar-header">
+                    <span>Explorer</span>
+                    <div className="flex gap-1 ml-auto">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6"
+                        onClick={() => {
+                          setCreateType('file')
+                          setIsCreateDialogOpen(true)
+                        }}
+                      >
+                        <FilePlus size={14} />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6"
+                        onClick={() => {
+                          setCreateType('folder')
+                          setIsCreateDialogOpen(true)
+                        }}
+                      >
+                        <FolderPlus size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                  <FileTree
+                    items={fileTree}
+                    onFileClick={openFile}
+                    onFolderExpand={handleFolderExpand}
+                    expandedFolders={expandedFolders}
+                    activeFilePath={activeFilePath}
+                  />
+                </div>
+              </Panel>
+              <PanelResizeHandle className="resize-handle" />
+            </>
+          )}
+
+          {/* Editor & Terminal Area */}
+          <Panel defaultSize={isSidebarVisible && isAIPanelVisible ? 60 : 80}>
+            <PanelGroup direction="vertical">
+              <Panel defaultSize={70} minSize={30}>
+                <div className="main-area">
+                  {/* Tabs */}
+                  <div className="tabs-container">
+                    {openFiles.map(file => (
+                      <div 
+                        key={file.path} 
+                        className={`tab ${file.path === activeFilePath ? 'active' : ''}`}
+                        onClick={() => setActiveFilePath(file.path)}
+                      >
+                        <span>{file.name}</span>
+                        {file.modified && <span className="w-2 h-2 rounded-full bg-zinc-500" />}
+                        <button 
+                          className="tab-close" 
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            closeFile(file.path)
+                          }}
+                        >
+                          <ChevronLeft size={14} className="rotate-45" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Editor */}
+                  <div className="editor-wrapper">
+                    <Editor
+                      file={activeFile || null}
+                      onChange={(content) => activeFile && updateFileContent(activeFile.path, content)}
+                    />
+                  </div>
+                </div>
+              </Panel>
+              <PanelResizeHandle className="resize-handle h-1 bg-transparent hover:bg-zinc-800" />
+              <Panel defaultSize={30} minSize={10}>
+                <Terminal currentFolder={currentFolder} />
+              </Panel>
+            </PanelGroup>
+          </Panel>
+
+          {/* AI Panel */}
+          {isAIPanelVisible && (
+            <>
+              <PanelResizeHandle className="resize-handle" />
+              <Panel defaultSize={25} minSize={20}>
+                <ChatPanel
+                  messages={messages}
+                  isProcessing={isProcessing}
+                  onSendMessage={handleSendMessage}
+                  onClearChat={clearMessages}
+                />
+              </Panel>
+            </>
+          )}
+        </PanelGroup>
       </div>
 
-      {/* Download Section */}
-      <div id="download" className="download-section">
-        <div className="container">
-          <h2>Download &amp; Install</h2>
-          <p>Get the fully compiled Windows desktop application — no setup, just install and run.</p>
-
-          <div className="download-card">
-            <div className="download-card-icon">
-              <Monitor size={48} />
-            </div>
-            <div className="download-card-info">
-              <h3>CodePilot AI Studio</h3>
-              <p className="download-card-sub">Windows 10 / 11 — x64 Installer</p>
-              <ul className="download-checklist">
-                <li><CheckCircle size={16} /> Fully compiled Windows installer (.exe)</li>
-                <li><CheckCircle size={16} /> Offline AI via Ollama — no cloud needed</li>
-                <li><CheckCircle size={16} /> VS Code-style editor (Monaco)</li>
-                <li><CheckCircle size={16} /> Real file system access</li>
-                <li><CheckCircle size={16} /> Integrated terminal</li>
-              </ul>
-            </div>
-            <div className="download-card-action">
-              <a
-                href={DOWNLOAD_EXE_URL}
-                className="btn-primary btn-download-large"
-              >
-                <Download size={24} />
-                Download for Windows (.exe)
-              </a>
-              <p className="download-meta">v{APP_VERSION} · {APP_SIZE}</p>
-              <a href={GITHUB_RELEASES_PAGE} className="releases-link" target="_blank" rel="noopener noreferrer">
-                All releases <ExternalLink size={12} />
-              </a>
+      {/* Create File/Folder Dialog */}
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New {createType === 'file' ? 'File' : 'Folder'}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Name
+              </Label>
+              <Input
+                id="name"
+                value={newItemName}
+                onChange={(e) => setNewItemName(e.target.value)}
+                className="col-span-3"
+                placeholder={createType === 'file' ? 'index.ts' : 'components'}
+                autoFocus
+                onKeyDown={(e) => e.key === 'Enter' && handleCreateItem()}
+              />
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Architecture */}
-      <div className="architecture-section">
-        <div className="container">
-          <h2>Architecture</h2>
-          <div className="architecture-diagram">
-            <div className="arch-box main-process">
-              <h4>Electron Main Process</h4>
-              <p>File System • IPC Handler • Security</p>
-            </div>
-            <div className="arch-arrow">↕</div>
-            <div className="arch-box renderer-process">
-              <h4>Renderer Process (React)</h4>
-              <div className="arch-components">
-                <div>File Tree</div>
-                <div>Monaco Editor</div>
-                <div>Terminal</div>
-                <div>AI Chat</div>
-              </div>
-            </div>
-            <div className="arch-arrow">→</div>
-            <div className="arch-box ai-provider">
-              <h4>AI Provider</h4>
-              <p>Ollama (Local) or Cloud APIs</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="footer">
-        <div className="container">
-          <p>CodePilot AI Studio — Locally installable AI coding assistant</p>
-          <div className="footer-links">
-            <a href={DOWNLOAD_EXE_URL}>
-              <Download size={18} />
-              Download for Windows
-            </a>
-            <a href={GITHUB_RELEASES_PAGE} target="_blank" rel="noopener noreferrer">
-              <Github size={18} />
-              GitHub Releases
-            </a>
-          </div>
-        </div>
-      </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateItem}>
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
